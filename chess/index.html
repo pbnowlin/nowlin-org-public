@@ -7,6 +7,7 @@
 <title>Chess — Play Together on One Device | nowlin.org/chess</title>
 <meta name="description" content="A polished two-player chess board for one iPhone or iPad: full legal chess — castling, en passant, promotion, check and checkmate — with a flip board so each player sits on their own side. Free, no install, nothing leaves your device." />
 <meta name="theme-color" content="#0f1115" />
+<meta name="referrer" content="no-referrer" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d4af37'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23111827'%3E♞%3C/text%3E%3C/svg%3E" />
 <style>
@@ -254,7 +255,15 @@
     q:'<path d="M11 13l3-6 3.5 4L22.5 5l5 6 3.5-4 3 6-2.5 6h-18z"/><path d="M16 38l2.5-15h8L29 38z"/><rect x="13" y="36" width="19" height="4" rx="1.5"/>',
     k:'<path d="M21 4h3v4h4v3h-4v3h-3v-3h-4V8h4z"/><rect x="20" y="13" width="5" height="8"/><path d="M15 38l2-18h11l2 18z"/><rect x="13" y="36" width="19" height="4" rx="1.5"/>'
   };
-  function pieceSVG(type){ return '<svg viewBox="0 0 45 45" aria-hidden="true" focusable="false"><g fill="currentColor">'+PIECE_SVG[type]+'</g></svg>'; }
+  function pieceSVG(type){
+    var doc=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" aria-hidden="true" focusable="false"><g fill="currentColor">'+PIECE_SVG[type]+'</g></svg>','image/svg+xml');
+    return document.importNode(doc.documentElement,true);
+  }
+  function boldText(el,bold,rest){
+    el.replaceChildren();
+    var b=document.createElement('b'); b.textContent=bold; el.appendChild(b);
+    el.appendChild(document.createTextNode(rest));
+  }
   var NAME={k:'King',q:'Queen',r:'Rook',b:'Bishop',n:'Knight',p:'Pawn'};
   var VALUE={p:1,n:3,b:3,r:5,q:9,k:0};
   var FILES='abcdefgh';
@@ -483,14 +492,14 @@
     var topColor=flipped?'w':'b', bottomColor=flipped?'b':'w';
     function fill(color,avatarEl,nameEl,subEl,scoreEl,capEl){
       var isTop=color===topColor;
-      avatarEl.innerHTML=pieceSVG('k');
+      avatarEl.replaceChildren(pieceSVG('k'));
       avatarEl.className='avatar '+(color==='w'?'w':'b');
       nameEl.textContent=color==='w'?'White':'Black';
       subEl.textContent=state.turn===color?'To move':'Waiting';
       var capBy=color==='w'?capturedBy.w:capturedBy.b;
-      capEl.innerHTML='';
+      capEl.replaceChildren();
       capBy.forEach(function(p){
-        var s=document.createElement('span'); s.innerHTML=pieceSVG(p.t); if(p.c==='b') s.className='b'; capEl.appendChild(s);
+        var s=document.createElement('span'); s.appendChild(pieceSVG(p.t)); if(p.c==='b') s.className='b'; capEl.appendChild(s);
       });
       var sc=materialScore();
       var diff=color==='w'?sc.w-sc.b:sc.b-sc.w;
@@ -502,8 +511,8 @@
     fill(bottomColor,$('avatarBottom'),$('nameBottom'),$('subBottom'),$('scoreBottom'),$('capturedBottom'));
   }
   function renderMoves(){
-    if(!moveLabels.length){ movesEl.innerHTML='<div class="empty">No moves yet — White opens.</div>'; return; }
-    movesEl.innerHTML='';
+    if(!moveLabels.length){ var empty=document.createElement('div'); empty.className='empty'; empty.textContent='No moves yet — White opens.'; movesEl.replaceChildren(empty); return; }
+    movesEl.replaceChildren();
     for(var i=0;i<moveLabels.length;i+=2){
       var row=document.createElement('div'); row.className='row';
       var n=document.createElement('span'); n.className='n'; n.textContent=(i/2+1)+'.';
@@ -517,17 +526,17 @@
   function render(){
     var st=gameStatus(state);
     var turnName=state.turn==='w'?'White':'Black';
-    turnTextEl.innerHTML='<b>'+turnName+'</b> to move';
+    boldText(turnTextEl,turnName,' to move');
     checkBadge.classList.toggle('show',!!st.inCheck&&!st.over);
     if(st.over){
-      if(st.type==='checkmate'){ resultEl.innerHTML='<b>'+(st.winner==='w'?'White':'Black')+' wins</b> — checkmate.'; }
-      else resultEl.innerHTML='<b>Draw</b> — stalemate. Neither side can move.';
+      if(st.type==='checkmate'){ boldText(resultEl,(st.winner==='w'?'White':'Black')+' wins',' — checkmate.'); }
+      else boldText(resultEl,'Draw',' — stalemate. Neither side can move.');
     } else {
       resultEl.textContent=st.inCheck?turnName+' is in check.':'Game in progress. '+turnName+' to move.';
     }
     renderPlayers(); renderMoves();
     // board
-    boardEl.innerHTML='';
+    boardEl.replaceChildren();
     var rows=[],cols=[];
     for(var i=0;i<8;i++){ rows.push(flipped?i:7-i); cols.push(flipped?7-i:i); }
     // display: row index 0 is top of screen
@@ -554,7 +563,7 @@
           mark.className=mv.captured?'capture-ring':'hint';
           sq.appendChild(mark);
         }
-        if(p){ var pc=document.createElement('span'); pc.className='piece'; pc.innerHTML=pieceSVG(p.t); sq.appendChild(pc); }
+        if(p){ var pc=document.createElement('span'); pc.className='piece'; pc.appendChild(pieceSVG(p.t)); sq.appendChild(pc); }
         sq.addEventListener('click',function(){ onSquare(r,c); });
         boardEl.appendChild(sq);
       });
@@ -603,10 +612,10 @@
         if(mv.promotion){
           // Promotion: the same destination appears 4 times (q/r/b/n). Ask which piece.
           pendingPromotion={from:mv.from,to:mv.to};
-          var grid=$('promoGrid'); grid.innerHTML='';
+          var grid=$('promoGrid'); grid.replaceChildren();
           ['q','r','b','n'].forEach(function(pr){
             var btn=document.createElement('button'); btn.type='button';
-            btn.innerHTML=pieceSVG(pr)+'<span>'+NAME[pr]+'</span>';
+            btn.appendChild(pieceSVG(pr)); var promoName=document.createElement('span'); promoName.textContent=NAME[pr]; btn.appendChild(promoName);
             btn.addEventListener('click',function(){
               $('promoOverlay').classList.remove('show');
               var chosen=legalMoves(state,state.turn).find(function(m){return m.from.r===pendingPromotion.from.r&&m.from.c===pendingPromotion.from.c&&m.to.r===pendingPromotion.to.r&&m.to.c===pendingPromotion.to.c&&m.promotion===pr;});
