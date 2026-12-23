@@ -52,8 +52,11 @@
 
   /* ---------- NAV ---------- */
   nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  nav.toc .wide{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
-  nav.toc::-webkit-scrollbar{display:none}
+  nav.toc .wide{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:10px;padding-right:44px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--muted) 55%, transparent) transparent}
+  nav.toc .wide::-webkit-scrollbar{height:6px}
+  nav.toc .wide::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  nav.toc::after{content:"›";position:absolute;top:0;right:0;bottom:0;width:52px;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:var(--muted);font-size:1.35rem;line-height:1;background:linear-gradient(to right, transparent, var(--bg) 62%)}
+  nav.toc.toc-end::after{opacity:0}
   nav.toc a{white-space:nowrap;font-size:.86rem;font-weight:600;color:var(--muted);text-decoration:none;padding:9px 12px;border-radius:8px;min-height:2.5rem;display:inline-flex;align-items:center}
   nav.toc a:hover,nav.toc a.active{color:var(--ink);background:var(--surface2)}
   nav.toc a .n{font-family:var(--mono);font-size:.72rem;color:var(--green);margin-right:6px}
@@ -90,6 +93,15 @@
   .graph-card h4{margin:0 0 4px;font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:#3fb950}
   .graph-card p{color:#9aa7b4;font-size:.92rem}
   .graph-card svg{width:100%;height:auto;display:block;margin-top:10px}
+  .graph-notes{display:none;margin:12px 0 0;padding:0;list-style:none;font-family:var(--mono);font-size:.86rem;line-height:1.55;color:#c9d1d9}
+  .graph-notes li{margin:0 0 4px}
+  .graph-notes .eden{color:#e3b341}
+  .graph-notes .fall,.graph-notes .human{color:#f47067}
+  .graph-notes .god{color:#8b949e}
+  @media (max-width: 760px){
+    .graph-card svg text{display:none}
+    .graph-notes{display:block}
+  }
   .graph-legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:.76rem;color:var(--code-dim);margin-top:10px}
   .graph-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 
@@ -243,6 +255,12 @@
       <text x="600" y="118" fill="#f47067" font-family="ui-monospace, Menlo, monospace" font-size="12" text-anchor="middle">every generation since</text>
       <text x="600" y="44" fill="#8b949e" font-family="ui-monospace, Menlo, monospace" font-size="12" text-anchor="middle">God — unchanged, upstream</text>
     </svg>
+    <ul class="graph-notes">
+      <li class="eden">EDEN</li>
+      <li class="fall">THE FALL</li>
+      <li class="god">God — unchanged, upstream</li>
+      <li class="human">every generation since</li>
+    </ul>
     <div class="graph-legend"><span><i style="background:#e3b341"></i>creation</span><span><i style="background:#3fb950"></i>God's line</span><span><i style="background:#f47067"></i>humanity, diverged</span></div>
   </div>
 </div></section>
@@ -412,6 +430,14 @@
     links.forEach(function(a,i){ a.classList.toggle('active', i===cur); });
   }
   window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  var toc=document.querySelector('nav.toc');
+  var tocRow=toc.querySelector('.wide');
+  function tocHint(){
+    toc.classList.toggle('toc-end', tocRow.scrollLeft + tocRow.clientWidth >= tocRow.scrollWidth - 4);
+  }
+  tocRow.addEventListener('scroll', tocHint, {passive:true});
+  window.addEventListener('resize', tocHint);
+  tocHint();
 })();
 </script>
 </body>

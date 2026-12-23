@@ -1,0 +1,86 @@
+/* Shared backdrop for prices/ and contact/. Page-specific layout stays inline. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep: #020617;
+  --bg-mid: #0a1330;
+  --accent: #15803d;
+  --accent-2: #f0b429;
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --text: #f5f7fb;
+  --dim: #9aa5c0;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(21, 128, 61, 0.2), transparent 42%),
+    radial-gradient(circle at 80% 78%, rgba(240, 180, 41, 0.18), transparent 42%),
+    linear-gradient(160deg, var(--bg-deep), var(--bg-mid) 60%, var(--bg-deep));
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 200;
+  font-size: 13px;
+  line-height: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  z-index: 0;
+  pointer-events: none;
+}
+
+body::before {
+  background: var(--accent);
+  top: -20vmax;
+  left: -18vmax;
+  animation: drift1 20s ease-in-out infinite alternate;
+}
+
+body::after {
+  background: var(--accent-2);
+  bottom: -20vmax;
+  right: -18vmax;
+  animation: drift2 24s ease-in-out infinite alternate;
+}
+
+@keyframes drift1 {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(6vmax, 8vmax); }
+}
+
+@keyframes drift2 {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(-6vmax, -8vmax); }
+}
+
+@keyframes in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
