@@ -7,7 +7,7 @@
 <meta name="description" content="Play Sabacc online at nowlin.org/sabacc: Classic Sabacc (target 23, Idiot's Array) and Corellian Spike (target 0, Sylop) with a switcher, AI opponents, betting and Sabacc Shifts. Free, no install." />
 <meta name="theme-color" content="#0b1220" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f59e0b'/%3E%3Ctext x='16' y='22' font-size='15' font-weight='bold' text-anchor='middle' fill='%23111827'%3ES%3C/text%3E%3C/svg%3E" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -341,7 +341,7 @@
     document.querySelectorAll('[data-bet]').forEach(function(b){
       b.disabled=!yourTurn||betDone;
     });
-    $('betNote').textContent=betDone?'Bet placed this round.':(variant==='classic'?'Betting is once per round, after you draw or stand.':'Betting is once per round, after you draw or stand.');
+    $('betNote').textContent=betDone?'Bet placed this round.':'Betting is once per round, after you draw or stand.';
     document.querySelectorAll('.switcher button').forEach(function(b){
       b.classList.toggle('active',b.dataset.variant===variant);
       b.disabled=phase!=='idle'&&phase!=='showdown';
@@ -435,13 +435,15 @@
     winners.forEach(function(w){ w.p.credits+=share; });
     var names=winners.map(function(w){return w.p.name;}).join(' & ');
     var winScore=winners[0].s;
+    var verb=(winners.length===1 && winners[0].p.name!=='You')?'wins':'win';
+    var potShare=winners.length>1?(share+' each'):String(share);
     var sabaccWin=false;
     if(winners.length===1&&(winScore.pure||winScore.idiots||(variant==='spike'&&winScore.total===0))){
       sabaccWin=true; winners[0].p.credits+=sabaccPot;
-      log(names+' wins the hand pot ('+share+') AND the Sabacc pot ('+sabaccPot+') — '+winScore.label);
+      log(names+' '+verb+' the hand pot ('+potShare+') AND the Sabacc pot ('+sabaccPot+') — '+winScore.label);
       sabaccPot=0;
     } else {
-      log(names+' wins the hand pot ('+share+' each) — '+winScore.label+'. The Sabacc pot ('+sabaccPot+') carries over.');
+      log(names+' '+verb+' the hand pot ('+potShare+') — '+winScore.label+'. The Sabacc pot ('+sabaccPot+') carries over.');
     }
     scored.forEach(function(x){ log(x.p.name+': '+x.s.label+' (total '+x.s.total+')'); });
     handPot=0;
@@ -519,8 +521,6 @@
     });
   });
 
-  // Expose pure logic for testing; the game itself runs in the browser.
-  window.__sabacc={buildClassicDeck:buildClassicDeck,buildSpikeDeck:buildSpikeDeck,scoreClassic:scoreClassic,scoreSpike:scoreSpike,scoreHand:scoreHand,total:total,strength:strength};
   render();
 })();
 </script>

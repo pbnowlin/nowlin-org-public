@@ -7,7 +7,7 @@
 <meta name="description" content="A TI-89-style graphing calculator online: home screen, graphing, derivatives, integrals and solving — free, no install, at nowlin.org/calc." />
 <meta name="theme-color" content="#0b1220" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f59e0b'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='bold' text-anchor='middle' fill='%23111827'%3E89%3C/text%3E%3C/svg%3E" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -338,7 +338,6 @@
       if(peek()&&peek().t==="op"&&peek().v==="^"){next();var e=parseFactor();v=Math.pow(v,e);}
       return v;
     }
-    function parseUnary(){ return parsePostfix(); }
     function parsePostfix(){
       var v=parsePrimary();
       while(peek()&&peek().t==="op"&&(peek().v==="!"||peek().v==="%")){
